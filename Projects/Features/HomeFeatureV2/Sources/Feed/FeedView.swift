@@ -24,7 +24,12 @@ final class FeedView: UIView {
         return collectionView
     }()
 
-    let bubbleView = BubbleView(text: LocalizationKey.homeFeedBubbleAddPhoto.localized)
+    let bubbleView: BubbleView = {
+        let bubbleView = BubbleView(text: LocalizationKey.homeFeedBubbleAddPhoto.localized)
+        // 말풍선에 가려진 사진도 누를 수 있게 터치를 통과시킵니다.
+        bubbleView.isUserInteractionEnabled = false
+        return bubbleView
+    }()
 
     lazy var cameraBtn: UIButton = {
         let button = UIButton()
@@ -60,31 +65,25 @@ final class FeedView: UIView {
 
     private func setupUI() {
         backgroundColor = .background
-        [cameraBtn, bubbleView, collectionView, emptyLabel].forEach {
+        [collectionView, cameraBtn, bubbleView, emptyLabel].forEach {
             addSubview($0)
             $0.translatesAutoresizingMaskIntoConstraints = false
         }
     }
 
-    override func hitTest(
-        _ point: CGPoint,
-        with event: UIEvent?
-    ) -> UIView? {
-        let cameraButtonPoint = convert(
-            point,
-            to: cameraBtn
-        )
-        if let hitView = cameraBtn.hitTest(
-            cameraButtonPoint,
-            with: event
-        ) {
-            return hitView
-        }
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        updateFeedBottomInset()
+    }
 
-        return super.hitTest(
-            point,
-            with: event
-        )
+    /// 마지막 줄 사진을 말풍선 위까지 스크롤할 수 있게 아래 여백을 둡니다.
+    private func updateFeedBottomInset() {
+        let controlsHeight = cameraBtn.isHidden
+            ? 0
+            : bounds.maxY - bubbleView.frame.minY + 10 - safeAreaInsets.bottom
+        let bottomInset = max(0, controlsHeight)
+        guard collectionView.contentInset.bottom != bottomInset else { return }
+        collectionView.contentInset.bottom = bottomInset
     }
 
     private func setupConstraints() {
