@@ -33,9 +33,10 @@ final class SignUpViewController: UIViewController {
     
     override func viewDidLoad() {
         super.viewDidLoad()
+        // 구독하는 순간의 피커 날짜가 생일로 전달되므로, 기본 날짜를 먼저 정한다.
+        setupDatePicker()
         bindViewModel()
         bindImagePicker()
-        setupDatePicker()
     }
     
     private func bindViewModel() {
