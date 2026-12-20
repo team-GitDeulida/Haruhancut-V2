@@ -2,83 +2,56 @@
 import XCTest
 
 final class FeedViewLayerTests: XCTestCase {
-    func testFeedGridIsLayeredAboveUploadControls() {
-        let view =
-            FeedView(
-                frame: CGRect(
-                    x: 0,
-                    y: 0,
-                    width: 390,
-                    height: 844
-                )
-            )
+    func testUploadControlsAreLayeredAboveFeedGrid() throws {
+        let view = makeView()
 
-        let cameraButtonIndex =
-            tryUnwrap(
-                view.subviews.firstIndex(
-                    of: view.cameraBtn
-                )
-            )
-        let bubbleViewIndex =
-            tryUnwrap(
-                view.subviews.firstIndex(
-                    of: view.bubbleView
-                )
-            )
-        let collectionViewIndex =
-            tryUnwrap(
-                view.subviews.firstIndex(
-                    of: view.collectionView
-                )
-            )
+        let cameraButtonIndex = try XCTUnwrap(view.subviews.firstIndex(of: view.cameraBtn))
+        let bubbleViewIndex = try XCTUnwrap(view.subviews.firstIndex(of: view.bubbleView))
+        let collectionViewIndex = try XCTUnwrap(view.subviews.firstIndex(of: view.collectionView))
 
-        XCTAssertGreaterThan(
-            collectionViewIndex,
-            cameraButtonIndex
-        )
-        XCTAssertGreaterThan(
-            collectionViewIndex,
-            bubbleViewIndex
-        )
-        XCTAssertEqual(
-            view.collectionView.backgroundColor,
-            .clear
+        XCTAssertGreaterThan(cameraButtonIndex, collectionViewIndex)
+        XCTAssertGreaterThan(bubbleViewIndex, collectionViewIndex)
+    }
+
+    func testCameraButtonReceivesTouchAboveFeedGrid() throws {
+        let view = makeView()
+
+        let hitView = try XCTUnwrap(view.hitTest(view.cameraBtn.center, with: nil))
+
+        XCTAssertTrue(hitView.isDescendant(of: view.cameraBtn))
+    }
+
+    func testBubblePassesTouchToFeedGrid() throws {
+        let view = makeView()
+
+        let hitView = try XCTUnwrap(view.hitTest(view.bubbleView.center, with: nil))
+
+        XCTAssertTrue(hitView.isDescendant(of: view.collectionView))
+    }
+
+    func testLastRowCanScrollAboveUploadControls() {
+        let view = makeView()
+
+        let controlsHeight = view.bounds.maxY - view.bubbleView.frame.minY
+
+        XCTAssertGreaterThan(controlsHeight, 0)
+        XCTAssertGreaterThanOrEqual(
+            view.collectionView.contentInset.bottom + view.safeAreaInsets.bottom,
+            controlsHeight
         )
     }
 
-    func testCameraButtonReceivesTouchAboveFeedGrid() {
-        let view =
-            FeedView(
-                frame: CGRect(
-                    x: 0,
-                    y: 0,
-                    width: 390,
-                    height: 844
-                )
-            )
+    func testFeedHasNoBottomInsetWhenUploadControlsAreHidden() {
+        let view = makeView(hidesUploadControls: true)
+
+        XCTAssertEqual(view.collectionView.contentInset.bottom, 0)
+    }
+
+    private func makeView(hidesUploadControls: Bool = false) -> FeedView {
+        let view = FeedView(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        view.cameraBtn.isHidden = hidesUploadControls
+        view.bubbleView.isHidden = hidesUploadControls
         view.layoutIfNeeded()
-
-        let hitView =
-            view.hitTest(
-                view.cameraBtn.center,
-                with: nil
-            )
-
-        XCTAssertTrue(
-            hitView === view.cameraBtn ||
-                hitView?.isDescendant(
-                    of: view.cameraBtn
-                ) == true
-        )
-    }
-
-    private func tryUnwrap(
-        _ value: Int?
-    ) -> Int {
-        guard let value else {
-            XCTFail("필수 뷰가 계층에 없습니다.")
-            return -1
-        }
-        return value
+        return view
     }
 }

@@ -72,7 +72,7 @@ xcodebuild test \
 | `Core` | 24개 테스트 통과 (2026-10-11, Xcode 27.0, iPhone 17 / iOS 27.0) |
 | `Domain` | 11개 테스트 통과 (2026-10-11, Xcode 27.0, iPhone 17 / iOS 27.0) |
 | `WidgetSupport` | 13개 테스트 통과 (2026-10-11, Xcode 27.0, iPhone 17 / iOS 27.0) |
-| `HomeFeatureV2` | 12개 테스트 통과 (2026-10-11, Xcode 27.0, iPhone 17 / iOS 27.0) |
+| `HomeFeatureV2` | 15개 테스트 통과 (2026-12-20, Xcode 26.4, iPhone 16 Pro / iOS 26.0) |
 | `CollectionViewAdapter` | 63개 테스트 통과 (2026-10-11, Xcode 27.0, iPhone 17 / iOS 27.0) |
 | `MemberFeatureV2` | 9개 테스트 통과 (2026-10-11, Xcode 27.0, iPhone 17 / iOS 27.0) |
 | `ProfileFeatureV2` | 3개 테스트 통과 (2026-10-11, Xcode 27.0, iPhone 17 / iOS 27.0) |

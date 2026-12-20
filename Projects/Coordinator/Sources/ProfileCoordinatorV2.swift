@@ -140,7 +140,9 @@ extension ProfileCoordinatorV2: UINavigationControllerDelegate {
         didShow viewController: UIViewController,
         animated: Bool
     ) {
-        guard let profileViewController,
+        // 앨범 창(UIImagePickerController)도 이 객체를 delegate로 쓰므로, 앨범 창의 화면 전환은 무시한다.
+        guard navigationController === self.navigationController,
+              let profileViewController,
               !navigationController.viewControllers.contains(profileViewController) else {
             return
         }
